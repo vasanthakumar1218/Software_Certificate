@@ -1,0 +1,321 @@
+INFO:     Started server process [14416]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:54673 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54674 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54675 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54679 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54680 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51490 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51490 - "GET /assets/index-DYsT4bYG.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59514 - "GET /assets/index-rsyiZu9h.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51490 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58121 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55889 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59514 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52659 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52660 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52658 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65380 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65381 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65382 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54826 - "POST /api/certificates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64762 - "POST /api/certificates/4/calculate?generate_pdf=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54716 - "GET /api/certificates/4/preview?t=1798466726469 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64059 - "GET /api/certificates?search= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63983 - "GET /api/certificates?search= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63963 - "GET /api/certificates/4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63802 - "GET /api/certificates/4/preview?t=1798467316793 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56191 - "GET /api/template/audit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54974 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54973 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54972 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57288 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64768 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65002 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65001 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65000 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65004 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65003 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62997 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62330 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62331 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62329 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62332 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62333 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62334 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57107 - "POST /api/certificates HTTP/1.1" 200 OK
+INFO:     Started server process [34204]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:55491 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55492 - "GET /api/template/audit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57734 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57735 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57733 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57737 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57736 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63907 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53578 - "POST /api/certificates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56760 - "POST /api/certificates/7/calculate?generate_pdf=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51406 - "GET /api/certificates/7/preview?t=1798469741988 HTTP/1.1" 200 OK
+INFO:     Started server process [31580]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:53403 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51269 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51268 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51270 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51271 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51267 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51272 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62031 - "POST /api/certificates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53756 - "POST /api/certificates/10/calculate?generate_pdf=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63048 - "GET /api/certificates/10/preview?t=1798470754566 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65290 - "POST /api/employees HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55087 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52453 - "GET /api/template/audit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53261 - "GET /api/certificates/10/preview?t=1798470754566 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57460 - "POST /api/certificates/10/calculate?generate_pdf=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58590 - "GET /api/certificates/10/preview?t=1798471134304 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54114 - "GET /api/certificates/10/export/pdf?inline=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55479 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55481 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55480 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60565 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60566 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60564 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63035 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57169 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57170 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     Started server process [34032]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:54915 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53657 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53658 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53660 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53659 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53656 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53661 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64183 - "POST /api/certificates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51267 - "POST /api/certificates/12/calculate?generate_pdf=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59289 - "POST /api/employees/1/signature HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56296 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52678 - "GET /api/employees/1/signature?t=1798472737536 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51966 - "GET /api/certificates/12/preview?t=1798472462517 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59136 - "GET /api/employees/1/signature?t=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56568 - "POST /api/certificates/12/calculate?generate_pdf=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61544 - "GET /api/certificates/12/preview?t=1798472784816 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55990 - "GET /api/template/audit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57747 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57746 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57745 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49676 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55752 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50715 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65485 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65486 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65484 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65487 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65488 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65489 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64761 - "GET /api/certificates?search= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64588 - "GET /api/certificates?search= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62801 - "GET /api/certificates/4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62335 - "GET /api/certificates/4/preview?t=1798513921208 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59190 - "PUT /api/certificates/4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64415 - "GET /api/certificates?search= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63693 - "GET /api/certificates?search= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55423 - "GET /api/certificates/12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52087 - "GET /api/employees/1/signature?t=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52088 - "GET /api/certificates/12/preview?t=1798513937469 HTTP/1.1" 200 OK
+INFO:     Started server process [28748]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:58926 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49886 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49887 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49888 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49884 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49889 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53979 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49885 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54970 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49825 - "POST /api/certificates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49174 - "POST /api/certificates/14/calculate?generate_pdf=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57476 - "GET /api/certificates/14/preview?t=1798525116042 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53586 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53587 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53584 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53585 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56578 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56577 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50614 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56576 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     Started server process [19024]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:64491 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51998 - "POST /api/certificates/14/calculate?generate_pdf=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50490 - "GET /api/certificates/14/preview?t=1798526890138 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56901 - "POST /api/certificates/14/calculate?generate_pdf=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50030 - "GET /api/certificates/14/preview?t=1798526957372 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55104 - "POST /api/certificates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60941 - "POST /api/certificates/16/calculate?generate_pdf=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63309 - "GET /api/certificates/16/preview?t=1798526993958 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53968 - "GET /api/template/audit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59159 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59160 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59157 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59158 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     Started server process [26736]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:57968 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57969 - "GET /api/templates/skipped HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49191 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49190 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49192 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49193 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57182 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49194 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49189 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60860 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51264 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51266 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51265 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51267 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51263 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63441 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63442 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50490 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51441 - "GET /api/certificates?search= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52286 - "GET /api/certificates?search= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62877 - "DELETE /api/certificates/16 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62124 - "GET /api/certificates?search= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51790 - "DELETE /api/certificates/14 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53292 - "GET /api/certificates?search= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54555 - "DELETE /api/certificates/4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63084 - "GET /api/certificates?search= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63313 - "DELETE /api/certificates/12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61808 - "GET /api/certificates?search= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56567 - "DELETE /api/certificates/10 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57064 - "GET /api/certificates?search= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63533 - "DELETE /api/certificates/7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56385 - "GET /api/certificates?search= HTTP/1.1" 200 OK
+INFO:     Started server process [2440]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:50929 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54772 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54773 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54774 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54775 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54771 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54776 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52699 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65087 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63293 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63295 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63296 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63297 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63294 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62819 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62820 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59204 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57666 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57668 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57667 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52175 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56050 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57665 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56049 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60526 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53530 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59457 - "GET /api/certificates?search= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60680 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60678 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60681 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60683 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60682 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60679 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51822 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65064 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     Started server process [27188]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:62432 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53144 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53146 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53145 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53143 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53147 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63624 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57743 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63625 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59914 - "GET /api/certificates?search= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65307 - "GET /api/certificates?search= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64658 - "POST /api/certificates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62099 - "POST /api/certificates/20/calculate?generate_pdf=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56703 - "GET /api/certificates/20/preview?t=1798557236420 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52481 - "GET /api/certificates/20/export/pdf?inline=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55053 - "POST /api/certificates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61512 - "POST /api/certificates/21/calculate?generate_pdf=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65164 - "GET /api/certificates/21/preview?t=1798557428798 HTTP/1.1" 200 OK
+INFO:     Started server process [25108]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:50413 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61837 - "GET /api/certificates/21/export/pdf?inline=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51488 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51489 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51486 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57389 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57390 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61089 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51487 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50033 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62507 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62508 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62509 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57386 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58632 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59098 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64755 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49266 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62235 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62234 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62233 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62236 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63459 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61383 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61382 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61384 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50953 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50954 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50955 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50952 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56754 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52787 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52788 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50583 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57034 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57032 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57033 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57035 - "GET /api/config HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62765 - "GET /api/templates HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62766 - "GET /api/masters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62927 - "GET /api/employees?active_only=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60961 - "GET /api/config HTTP/1.1" 200 OK

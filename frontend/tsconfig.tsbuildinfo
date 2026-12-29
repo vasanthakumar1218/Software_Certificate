@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/types.ts","./src/components/certificateeditor.tsx","./src/components/certificatelist.tsx","./src/components/employeemanager.tsx","./src/components/formulaauditmodal.tsx","./src/components/headerbar.tsx","./src/components/mastermanager.tsx"],"version":"5.9.3"}
