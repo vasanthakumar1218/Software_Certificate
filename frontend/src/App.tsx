@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { api } from './api';
+import { API_BASE, api } from './api';
 import { HeaderBar, type ActiveTab } from './components/HeaderBar';
 import { CertificateEditor } from './components/CertificateEditor';
 import { CertificateList } from './components/CertificateList';
@@ -210,8 +210,10 @@ export default function App() {
             <strong>Backend Connection Error</strong>
             <div style={{ marginTop: 6 }}>{bootError}</div>
             <div style={{ marginTop: 8, fontSize: 12 }}>
-              Start the FastAPI backend using <code>start_backend.bat</code> or{' '}
-              <code>uvicorn app.main:app --port 8000</code> and refresh.
+              Target API: <code>{API_BASE}</code>. Start the FastAPI backend on Windows using{' '}
+              <code>start_backend.bat</code> (or <code>uvicorn app.main:app --port 8000</code>),
+              set <code>VITE_API_BASE_URL</code> in Vercel to its public URL ending in{' '}
+              <code>/api</code>, and refresh.
             </div>
           </div>
         </div>

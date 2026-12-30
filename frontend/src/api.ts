@@ -9,7 +9,9 @@ import type {
   TemplateInfo,
 } from './types';
 
-const API_BASE = '/api';
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '');
+
+export { API_BASE };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
@@ -35,7 +37,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error(msg);
   }
   if (!rawText) {
-    throw new Error('Empty response from backend server. Make sure start_backend.bat is running.');
+    throw new Error(`Empty response from backend server (${API_BASE}). Make sure the Windows FastAPI backend is running.`);
+  }
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json') && rawText.trimStart().startsWith('<')) {
+    throw new Error(
+      `Received HTML instead of JSON from ${API_BASE}. Set VITE_API_BASE_URL in Vercel Environment Variables to your Windows backend URL (ending in /api) and redeploy.`
+    );
   }
   return JSON.parse(rawText) as T;
 }
