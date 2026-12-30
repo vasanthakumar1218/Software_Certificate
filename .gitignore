@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Frontend build outputs & caches
+frontend/dist/
+dist/
+*.tsbuildinfo
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Vercel & environment files
+.vercel/
+.env
+.env.*
+!.env.example
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Runtime data & generated outputs
+backend/data/server.log
+backend/data/bore_gauge.db
+backend/generated/
