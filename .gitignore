@@ -25,6 +25,8 @@ venv/
 *.log
 .DS_Store
 Thumbs.db
+cloudflared.exe
+cloudflared-windows-amd64.exe
 
 # Runtime data & generated outputs
 backend/data/server.log
