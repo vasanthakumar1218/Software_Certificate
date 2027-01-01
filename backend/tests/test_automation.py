@@ -259,13 +259,8 @@ def test_fastapi_endpoints():
         assert r.status_code == 200
         assert r.json()["status"] == "ok"
 
-        # Unauthenticated requests to protected endpoints must return 401
-        assert client.get("/api/config").status_code == 401
-        assert client.get("/api/masters").status_code == 401
-        assert client.get("/api/employees").status_code == 401
-        assert client.get("/api/certificates").status_code == 401
-
-        # Invalid JWT must return 401
+        # When AUTH_REQUIRED is false, endpoints are accessible directly without login;
+        # invalid JWTs are still rejected with 401.
         assert client.get("/api/config", headers={"Authorization": "Bearer invalid.jwt.token"}).status_code == 401
 
         headers = _get_admin_headers()
