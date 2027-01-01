@@ -240,43 +240,79 @@ def test_end_to_end_excel_and_pdf_generation(sample_payload: CertificatePayload)
             shutil.rmtree(cert_dir)
 
 
+def _get_admin_headers() -> dict:
+    from app.auth import create_access_token
+    from app.database import get_conn
+
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT id, username, role FROM users WHERE role = 'admin' AND is_active = 1 ORDER BY id ASC LIMIT 1"
+        ).fetchone()
+    assert row is not None, "Expected at least one active admin user after lifespan init"
+    token = create_access_token(row["id"], row["username"], row["role"])
+    return {"Authorization": f"Bearer {token}"}
+
+
 def test_fastapi_endpoints():
     with TestClient(app) as client:
         r = client.get("/api/health")
         assert r.status_code == 200
         assert r.json()["status"] == "ok"
 
-        cfg = client.get("/api/config")
+        # Unauthenticated requests to protected endpoints must return 401
+        assert client.get("/api/config").status_code == 401
+        assert client.get("/api/masters").status_code == 401
+        assert client.get("/api/employees").status_code == 401
+        assert client.get("/api/certificates").status_code == 401
+
+        # Invalid JWT must return 401
+        assert client.get("/api/config", headers={"Authorization": "Bearer invalid.jwt.token"}).status_code == 401
+
+        headers = _get_admin_headers()
+
+        cfg = client.get("/api/config", headers=headers)
         assert cfg.status_code == 200
         assert cfg.json()["uncertainty_excluded"] is True
         assert cfg.json()["ulr_template"]["prefix"] == "CC287826000"
 
-        audit = client.get("/api/template/audit")
+        audit = client.get("/api/template/audit", headers=headers)
         assert audit.status_code == 200
         assert any(a["cell"] == "M41" for a in audit.json()["known_anomalies"])
         assert any(a["cell"] == "M57" for a in audit.json()["known_anomalies"])
 
-        masters = client.get("/api/masters")
+        masters = client.get("/api/masters", headers=headers)
         assert masters.status_code == 200
         assert len(masters.json()) == 2
 
-        emps = client.get("/api/employees")
+        emps = client.get("/api/employees", headers=headers)
         assert emps.status_code == 200
         assert len(emps.json()) >= 2
 
+        # Verify all 127 instrument templates load cleanly
+        tpls = client.get("/api/templates", headers=headers)
+        assert tpls.status_code == 200
+        assert len(tpls.json()) == 127
+
         # Create & delete a draft cert
         payload = CertificatePayload(customer_name="SMOKE TEST CUSTOMER", ulr_digits="099999")
-        created = client.post("/api/certificates", json=payload.model_dump())
+        created = client.post("/api/certificates", json=payload.model_dump(), headers=headers)
         assert created.status_code == 200
         cid = created.json()["id"]
         assert created.json()["full_ulr_no"] == "CC287826000099999F"
 
-        listed = client.get("/api/certificates?search=SMOKE")
+        listed = client.get("/api/certificates?search=SMOKE", headers=headers)
         assert listed.status_code == 200
         assert any(c["id"] == cid for c in listed.json())
 
-        deleted = client.delete(f"/api/certificates/{cid}")
+        deleted = client.delete(f"/api/certificates/{cid}", headers=headers)
         assert deleted.status_code == 200
+
+        # Login rate limiting: 5 failed attempts -> 6th returns 429
+        for _ in range(5):
+            resp = client.post("/api/auth/login", json={"username": "nonexistent_rate_test", "password": "wrong"})
+            assert resp.status_code == 401
+        blocked = client.post("/api/auth/login", json={"username": "nonexistent_rate_test", "password": "wrong"})
+        assert blocked.status_code == 429
 
 
 def test_flexible_decimals_and_signature_upload(sample_payload: CertificatePayload):
@@ -304,27 +340,30 @@ def test_flexible_decimals_and_signature_upload(sample_payload: CertificatePaylo
     jpg_bytes = buf.getvalue()
 
     with TestClient(app) as client:
+        headers = _get_admin_headers()
         up1 = client.post(
             "/api/signatures/upload?role=calibrated_by",
             files={"file": ("cal_sig.jpg", jpg_bytes, "image/jpeg")},
+            headers=headers,
         )
         assert up1.status_code == 200
         sig_file_1 = up1.json()["filename"]
         assert sig_file_1.endswith(".png")
 
         # Test employee signature ownership guard
-        emps = client.get("/api/employees").json()
+        emps = client.get("/api/employees", headers=headers).json()
         emp = emps[0]
         up_emp = client.post(
             f"/api/employees/{emp['id']}/signature",
             files={"file": ("emp_sig.jpg", jpg_bytes, "image/jpeg")},
+            headers=headers,
         )
         assert up_emp.status_code == 200
         # Different name MUST NOT receive emp's signature!
         assert _resolve_verified_signature(None, emp["id"], "DIFFERENT PERSON") is None
         # Matching name MUST receive emp's signature!
         assert _resolve_verified_signature(None, emp["id"], emp["name"]) is not None
-        client.delete(f"/api/employees/{emp['id']}/signature")
+        client.delete(f"/api/employees/{emp['id']}/signature", headers=headers)
 
     test_id = 9997
     cert_dir = GENERATED_DIR / f"cert_{test_id}"

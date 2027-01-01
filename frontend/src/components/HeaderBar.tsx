@@ -1,21 +1,26 @@
-import { FileSpreadsheet, FolderOpen, Wrench, Users, ShieldAlert } from 'lucide-react';
+import { FileSpreadsheet, FolderOpen, LogOut, Shield, ShieldAlert, Users, Wrench } from 'lucide-react';
+import type { AuthUser } from '../types';
 
-export type ActiveTab = 'editor' | 'list' | 'masters' | 'employees';
+export type ActiveTab = 'editor' | 'list' | 'masters' | 'employees' | 'account';
 
 interface HeaderBarProps {
   activeTab: ActiveTab;
   templateCount?: number;
+  currentUser: AuthUser;
   onSelectTab: (tab: ActiveTab) => void;
   onOpenAudit: () => void;
   onNewCertificate: () => void;
+  onLogout: () => void;
 }
 
 export function HeaderBar({
   activeTab,
   templateCount,
+  currentUser,
   onSelectTab,
   onOpenAudit,
   onNewCertificate,
+  onLogout,
 }: HeaderBarProps) {
   return (
     <header className="topbar">
@@ -64,11 +69,26 @@ export function HeaderBar({
             Formula Audit
           </button>
           <button
+            className={`nav-tab ${activeTab === 'account' ? 'active' : ''}`}
+            onClick={() => onSelectTab('account')}
+          >
+            <Shield size={15} />
+            {currentUser.role === 'admin' ? 'Users & Security' : 'Account'}
+          </button>
+          <button
             className="nav-tab"
             style={{ background: 'rgba(255,255,255,0.18)', borderColor: 'rgba(255,255,255,0.3)' }}
             onClick={onNewCertificate}
           >
             + New Certificate
+          </button>
+          <button
+            className="nav-tab"
+            onClick={onLogout}
+            title={`Signed in as ${currentUser.username} (${currentUser.role})`}
+          >
+            <LogOut size={15} />
+            Logout ({currentUser.username})
           </button>
         </nav>
       </div>

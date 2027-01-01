@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Calculator,
@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '../api';
+import { AuthImage } from './AuthImage';
 import type {
   AppConfig,
   CalculationResult,
@@ -122,9 +123,34 @@ export function CertificateEditor({
   notify,
 }: CertificateEditorProps) {
   const [previewMode, setPreviewMode] = useState<'image' | 'pdf'>('image');
+  const [pdfBlobUrl, setPdfBlobUrl] = useState<string | null>(null);
   const [sigBust, setSigBust] = useState(0);
   const [tplCategory, setTplCategory] = useState<string>('All');
   const [tplSearch, setTplSearch] = useState<string>('');
+
+  useEffect(() => {
+    let active = true;
+    let created: string | null = null;
+    setPdfBlobUrl(null);
+    if (!certId || !pdfReady || previewMode !== 'pdf') return;
+    api
+      .fetchBlobUrl(api.pdfDownloadUrl(certId, true))
+      .then((url) => {
+        if (!active) {
+          URL.revokeObjectURL(url);
+          return;
+        }
+        created = url;
+        setPdfBlobUrl(url);
+      })
+      .catch((err: any) => {
+        if (active) notify(err.message || 'Failed to load PDF preview.', 'error');
+      });
+    return () => {
+      active = false;
+      if (created) URL.revokeObjectURL(created);
+    };
+  }, [certId, pdfReady, previewMode, previewBust]);
 
   const categories = useMemo(() => {
     const set = new Set<string>(['All']);
@@ -294,17 +320,22 @@ export function CertificateEditor({
     updateField('readings', next);
   };
 
-  const handlePrint = () => {
+  const handlePrint = async () => {
     if (!certId || !pdfReady) {
       notify('Click "Calculate & Preview" first to generate the A4 PDF.', 'info');
       return;
     }
-    const url = api.pdfDownloadUrl(certId, true);
-    const win = window.open(url, '_blank');
-    if (win) {
-      win.focus();
-    } else {
-      notify('Popup blocked — please allow popups or click Export PDF.', 'error');
+    try {
+      const blobUrl = await api.fetchBlobUrl(api.pdfDownloadUrl(certId, true));
+      const win = window.open(blobUrl, '_blank');
+      if (win) {
+        win.focus();
+      } else {
+        notify('Popup blocked — please allow popups or click Export PDF.', 'error');
+      }
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+    } catch (err: any) {
+      notify(err.message || 'Failed to open PDF for printing.', 'error');
     }
   };
 
@@ -1486,7 +1517,7 @@ export function CertificateEditor({
                 </label>
                 <div className="sig-box">
                   {getSignaturePreviewUrl('calibrated_by') ? (
-                    <img
+                    <AuthImage
                       src={getSignaturePreviewUrl('calibrated_by')!}
                       alt="Calibrated By Signature"
                       className="sig-preview"
@@ -1609,7 +1640,7 @@ export function CertificateEditor({
                 </label>
                 <div className="sig-box">
                   {getSignaturePreviewUrl('signatory') ? (
-                    <img
+                    <AuthImage
                       src={getSignaturePreviewUrl('signatory')!}
                       alt="Authorised Signatory Signature"
                       className="sig-preview"
@@ -1670,9 +1701,20 @@ export function CertificateEditor({
               </div>
               <div className="grid-2">
                 {certId && xlsxReady ? (
-                  <a className="btn btn-accent" href={api.excelDownloadUrl(certId)}>
+                  <button
+                    type="button"
+                    className="btn btn-accent"
+                    onClick={() =>
+                      api
+                        .downloadFile(
+                          api.excelDownloadUrl(certId),
+                          `Certificate_${payload.ulr_digits || certId}.xlsx`
+                        )
+                        .catch((err: any) => notify(err.message || 'Excel export failed.', 'error'))
+                    }
+                  >
                     <FileSpreadsheet size={15} /> Export Excel
-                  </a>
+                  </button>
                 ) : (
                   <button
                     className="btn btn-accent"
@@ -1684,9 +1726,20 @@ export function CertificateEditor({
                 )}
 
                 {certId && pdfReady ? (
-                  <a className="btn btn-accent" href={api.pdfDownloadUrl(certId)}>
+                  <button
+                    type="button"
+                    className="btn btn-accent"
+                    onClick={() =>
+                      api
+                        .downloadFile(
+                          api.pdfDownloadUrl(certId),
+                          `Certificate_${payload.ulr_digits || certId}.pdf`
+                        )
+                        .catch((err: any) => notify(err.message || 'PDF export failed.', 'error'))
+                    }
+                  >
                     <FileText size={15} /> Export PDF
-                  </a>
+                  </button>
                 ) : (
                   <button
                     className="btn btn-accent"
@@ -1742,15 +1795,15 @@ export function CertificateEditor({
             <div className="card-body">
               <div className="preview-frame-box">
                 {certId && previewReady && previewMode === 'image' ? (
-                  <img
+                  <AuthImage
                     className="preview-img"
                     src={api.previewImageUrl(certId, previewBust)}
                     alt="Excel-generated Bore Gauge Certificate Preview"
                   />
-                ) : certId && pdfReady && previewMode === 'pdf' ? (
+                ) : certId && pdfReady && previewMode === 'pdf' && pdfBlobUrl ? (
                   <iframe
                     className="preview-pdf"
-                    src={api.pdfDownloadUrl(certId, true)}
+                    src={pdfBlobUrl}
                     title="Bore Gauge Certificate PDF Preview"
                   />
                 ) : (

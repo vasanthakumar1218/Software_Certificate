@@ -150,22 +150,38 @@ export function CertificateList({
                           <Edit3 size={13} /> Open
                         </button>
                         {c.xlsx_ready && (
-                          <a
+                          <button
+                            type="button"
                             className="btn btn-secondary btn-sm"
-                            href={api.excelDownloadUrl(c.id)}
+                            onClick={() =>
+                              api
+                                .downloadFile(
+                                  api.excelDownloadUrl(c.id),
+                                  `Certificate_${c.full_ulr_no || c.id}.xlsx`
+                                )
+                                .catch((e) => notify(e.message, 'error'))
+                            }
                             title="Download Excel"
                           >
                             <FileSpreadsheet size={13} /> XLSX
-                          </a>
+                          </button>
                         )}
                         {c.pdf_ready && (
-                          <a
+                          <button
+                            type="button"
                             className="btn btn-secondary btn-sm"
-                            href={api.pdfDownloadUrl(c.id)}
+                            onClick={() =>
+                              api
+                                .downloadFile(
+                                  api.pdfDownloadUrl(c.id),
+                                  `Certificate_${c.full_ulr_no || c.id}.pdf`
+                                )
+                                .catch((e) => notify(e.message, 'error'))
+                            }
                             title="Download PDF"
                           >
                             <FileText size={13} /> PDF
-                          </a>
+                          </button>
                         )}
                         <button
                           className="btn btn-danger btn-sm"

@@ -1,3 +1,22 @@
+export type AuthRole = 'admin' | 'engineer' | 'viewer';
+
+export interface AuthUser {
+  id: number;
+  username: string;
+  full_name: string;
+  role: AuthRole;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AuthLoginResponse {
+  access_token: string;
+  token_type: string;
+  expires_in: number;
+  user: AuthUser;
+}
+
 export interface UlrTemplate {
   raw: string;
   prefix: string;

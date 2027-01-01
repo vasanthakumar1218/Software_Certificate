@@ -2,12 +2,32 @@
 from pathlib import Path
 import os
 
-# Root workspace is d:\downlods v (parent of backend/)
+# Root workspace is SOFTWARE_CERTIFICATE/ (parent of backend/); original untouched
+# calibration templates may live in WORKSPACE_DIR/inputs or the parent folder's inputs/.
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 WORKSPACE_DIR = BACKEND_DIR.parent
 
 # Original untouched reference files (NEVER overwrite these!)
-INPUTS_DIR = WORKSPACE_DIR / "inputs"
+_LOCAL_INPUTS_DIR = WORKSPACE_DIR / "inputs"
+_PARENT_INPUTS_DIR = WORKSPACE_DIR.parent / "inputs"
+
+
+def _resolve_inputs_dir() -> Path:
+    env_dir = os.getenv("INPUTS_DIR")
+    if env_dir:
+        return Path(env_dir)
+    if (_LOCAL_INPUTS_DIR / "BORE GAUGE.xlsx").exists():
+        return _LOCAL_INPUTS_DIR
+    if (_PARENT_INPUTS_DIR / "BORE GAUGE.xlsx").exists():
+        return _PARENT_INPUTS_DIR
+    if _LOCAL_INPUTS_DIR.exists():
+        return _LOCAL_INPUTS_DIR
+    if _PARENT_INPUTS_DIR.exists():
+        return _PARENT_INPUTS_DIR
+    return _LOCAL_INPUTS_DIR
+
+
+INPUTS_DIR = _resolve_inputs_dir()
 MASTER_TEMPLATE_PATH = Path(
     os.getenv("BORE_GAUGE_TEMPLATE_PATH", str(INPUTS_DIR / "BORE GAUGE.xlsx"))
 )

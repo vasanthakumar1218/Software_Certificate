@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus, Trash2, Upload, UserCheck, X } from 'lucide-react';
 import { api } from '../api';
 import type { EmployeeRecord } from '../types';
+import { AuthImage } from './AuthImage';
 
 interface EmployeeManagerProps {
   employees: EmployeeRecord[];
@@ -168,7 +169,7 @@ export function EmployeeManager({ employees, onRefresh, notify }: EmployeeManage
                   <td>
                     <div className="row-wrap">
                       {emp.has_signature && emp.signature_url && (
-                        <img
+                        <AuthImage
                           src={`${emp.signature_url}?t=${sigBust}`}
                           alt={`${emp.name} signature`}
                           className="sig-preview"

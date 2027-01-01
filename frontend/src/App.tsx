@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { API_BASE, api } from './api';
+import { API_BASE, api, getAuthToken } from './api';
 import { HeaderBar, type ActiveTab } from './components/HeaderBar';
 import { CertificateEditor } from './components/CertificateEditor';
 import { CertificateList } from './components/CertificateList';
 import { MasterManager } from './components/MasterManager';
 import { EmployeeManager } from './components/EmployeeManager';
 import { FormulaAuditModal } from './components/FormulaAuditModal';
+import { LoginScreen } from './components/LoginScreen';
+import { UserManager } from './components/UserManager';
 import {
   createEmptyPayload,
   createEmptyPayloadForTemplate,
   type AppConfig,
+  type AuthUser,
   type CalculationResult,
   type CertificatePayload,
   type EmployeeRecord,
@@ -20,6 +23,8 @@ import {
 } from './types';
 
 export default function App() {
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>('editor');
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [templates, setTemplates] = useState<TemplateInfo[]>([]);
@@ -62,25 +67,61 @@ export default function App() {
     setEmployees(e);
   }, []);
 
+  const loadWorkspaceData = useCallback(async () => {
+    const [cfg, tpls, m, e] = await Promise.all([
+      api.getConfig(),
+      api.listTemplates(),
+      api.listMasters(),
+      api.listEmployees(false),
+    ]);
+    setConfig(cfg);
+    setTemplates(tpls);
+    setMasters(m);
+    setEmployees(e);
+    setPayload(createEmptyPayload(m, cfg.default_instrument_description));
+  }, []);
+
+  const handleLogout = useCallback(() => {
+    api.logout();
+    setCurrentUser(null);
+    setConfig(null);
+    setTemplates([]);
+    setMasters([]);
+    setEmployees([]);
+    setCertId(null);
+    setActiveTab('editor');
+  }, []);
+
+  useEffect(() => {
+    const onUnauthorized = () => {
+      handleLogout();
+      notify('Session expired. Please sign in again.', 'info');
+    };
+    window.addEventListener('aii:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('aii:unauthorized', onUnauthorized);
+  }, [handleLogout, notify]);
+
   useEffect(() => {
     (async () => {
       try {
-        const [cfg, tpls, m, e] = await Promise.all([
-          api.getConfig(),
-          api.listTemplates(),
-          api.listMasters(),
-          api.listEmployees(false),
-        ]);
-        setConfig(cfg);
-        setTemplates(tpls);
-        setMasters(m);
-        setEmployees(e);
-        setPayload(createEmptyPayload(m, cfg.default_instrument_description));
+        await api.healthCheck();
+        if (getAuthToken()) {
+          try {
+            const me = await api.me();
+            setCurrentUser(me);
+            await loadWorkspaceData();
+          } catch {
+            api.logout();
+            setCurrentUser(null);
+          }
+        }
       } catch (err: any) {
-        setBootError(err.message || 'Could not connect to backend API at /api.');
+        setBootError(err.message || 'Could not connect to backend API.');
+      } finally {
+        setAuthChecked(true);
       }
     })();
-  }, []);
+  }, [loadWorkspaceData]);
 
   const currentTemplate =
     templates.find((t) => t.id === selectedTemplateId) || templates[0] || null;
@@ -221,6 +262,30 @@ export default function App() {
     );
   }
 
+  if (!authChecked) {
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', gap: 10 }}>
+        <Loader2 size={22} className="spin" />
+        <span>Connecting to Calibration Server...</span>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <LoginScreen
+        onSuccess={async (user) => {
+          setCurrentUser(user);
+          try {
+            await loadWorkspaceData();
+          } catch (err: any) {
+            setBootError(err.message || 'Could not load workspace data.');
+          }
+        }}
+      />
+    );
+  }
+
   if (!config) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', gap: 10 }}>
@@ -235,9 +300,11 @@ export default function App() {
       <HeaderBar
         activeTab={activeTab}
         templateCount={templates.length}
+        currentUser={currentUser}
         onSelectTab={setActiveTab}
         onOpenAudit={handleOpenAudit}
         onNewCertificate={handleNewCertificate}
+        onLogout={handleLogout}
       />
 
       <main className="container">
@@ -306,6 +373,10 @@ export default function App() {
             onRefresh={refreshEmployees}
             notify={notify}
           />
+        )}
+
+        {activeTab === 'account' && (
+          <UserManager currentUser={currentUser} notify={notify} />
         )}
       </main>
 

@@ -3,10 +3,28 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import List, Literal, Optional
 
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+
+from .auth import (
+    AuthTokenResponse,
+    ChangePasswordRequest,
+    LoginRequest,
+    UserCreate,
+    UserRecord,
+    UserUpdate,
+    authenticate_user,
+    check_login_rate_limit,
+    create_access_token,
+    ensure_default_admin,
+    get_current_user,
+    hash_password,
+    record_login_result,
+    require_role,
+    verify_password,
+)
 
 from .config import (
     CALIBRATED_BY_DESIGNATIONS,
@@ -30,7 +48,7 @@ from .crud import (
     update_employee,
     update_master_equipment,
 )
-from .database import init_db
+from .database import get_conn, init_db, utc_now_iso
 from .excel_engine import inspect_template_metadata, process_certificate
 from .generic_engine import inspect_generic_template, process_generic_certificate
 from .signatures import delete_signature_file, resolve_signature_path, save_signature_image
@@ -49,6 +67,7 @@ from .validators import build_full_ulr
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
     init_db()
+    ensure_default_admin()
     yield
 
 
@@ -65,8 +84,12 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=[
+        "https://softwarecertificate.vercel.app",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -84,7 +107,149 @@ def _get_ulr_parts(template_id: str = "bore_gauge"):
 _TEMPLATES_CACHE: Optional[List[dict]] = None
 
 
-@app.get("/api/templates")
+# ---- Authentication & User Management (RBAC) ----
+
+
+@app.post("/api/auth/login", response_model=AuthTokenResponse)
+def api_login(body: LoginRequest, request: Request):
+    client_ip = request.client.host if request.client else "unknown"
+    check_login_rate_limit(client_ip, body.username)
+    user = authenticate_user(body.username, body.password)
+    if not user:
+        record_login_result(client_ip, body.username, False)
+        raise HTTPException(status_code=401, detail="Invalid username or password.")
+    record_login_result(client_ip, body.username, True)
+    token = create_access_token(user.id, user.username, user.role)
+    return AuthTokenResponse(access_token=token, user=user)
+
+
+@app.get("/api/auth/me", response_model=UserRecord)
+def api_me(current_user: UserRecord = Depends(get_current_user)):
+    return current_user
+
+
+@app.post("/api/auth/change-password")
+def api_change_password(
+    body: ChangePasswordRequest,
+    current_user: UserRecord = Depends(get_current_user),
+):
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT password_hash FROM users WHERE id = ?", (current_user.id,)
+        ).fetchone()
+        if not row or not verify_password(body.current_password, row["password_hash"]):
+            raise HTTPException(status_code=400, detail="Current password is incorrect.")
+        conn.execute(
+            "UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?",
+            (hash_password(body.new_password), utc_now_iso(), current_user.id),
+        )
+    return {"updated": True}
+
+
+@app.get("/api/users", response_model=List[UserRecord], dependencies=[Depends(require_role("admin"))])
+def api_list_users():
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT id, username, full_name, role, is_active, created_at, updated_at "
+            "FROM users ORDER BY id ASC"
+        ).fetchall()
+        return [
+            UserRecord(
+                id=r["id"],
+                username=r["username"],
+                full_name=r["full_name"],
+                role=r["role"],
+                is_active=bool(r["is_active"]),
+                created_at=r["created_at"],
+                updated_at=r["updated_at"],
+            )
+            for r in rows
+        ]
+
+
+@app.post("/api/users", response_model=UserRecord, dependencies=[Depends(require_role("admin"))])
+def api_create_user(data: UserCreate):
+    now = utc_now_iso()
+    uname = data.username.strip()
+    with get_conn() as conn:
+        exists = conn.execute(
+            "SELECT id FROM users WHERE LOWER(username) = LOWER(?)", (uname,)
+        ).fetchone()
+        if exists:
+            raise HTTPException(status_code=409, detail="Username already exists.")
+        cur = conn.execute(
+            """
+            INSERT INTO users (username, full_name, role, password_hash, is_active, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (uname, data.full_name.strip(), data.role, hash_password(data.password), int(data.is_active), now, now),
+        )
+        new_id = cur.lastrowid
+        row = conn.execute(
+            "SELECT id, username, full_name, role, is_active, created_at, updated_at FROM users WHERE id = ?",
+            (new_id,),
+        ).fetchone()
+    return UserRecord(
+        id=row["id"],
+        username=row["username"],
+        full_name=row["full_name"],
+        role=row["role"],
+        is_active=bool(row["is_active"]),
+        created_at=row["created_at"],
+        updated_at=row["updated_at"],
+    )
+
+
+@app.put("/api/users/{user_id}", response_model=UserRecord)
+def api_update_user(
+    user_id: int,
+    data: UserUpdate,
+    current_user: UserRecord = Depends(require_role("admin")),
+):
+    if user_id == current_user.id and (not data.is_active or data.role != "admin"):
+        raise HTTPException(status_code=400, detail="Cannot deactivate or demote your own admin account.")
+    now = utc_now_iso()
+    with get_conn() as conn:
+        existing = conn.execute("SELECT id FROM users WHERE id = ?", (user_id,)).fetchone()
+        if not existing:
+            raise HTTPException(status_code=404, detail="User not found.")
+        if data.password:
+            conn.execute(
+                "UPDATE users SET full_name = ?, role = ?, is_active = ?, password_hash = ?, updated_at = ? WHERE id = ?",
+                (data.full_name.strip(), data.role, int(data.is_active), hash_password(data.password), now, user_id),
+            )
+        else:
+            conn.execute(
+                "UPDATE users SET full_name = ?, role = ?, is_active = ?, updated_at = ? WHERE id = ?",
+                (data.full_name.strip(), data.role, int(data.is_active), now, user_id),
+            )
+        row = conn.execute(
+            "SELECT id, username, full_name, role, is_active, created_at, updated_at FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+    return UserRecord(
+        id=row["id"],
+        username=row["username"],
+        full_name=row["full_name"],
+        role=row["role"],
+        is_active=bool(row["is_active"]),
+        created_at=row["created_at"],
+        updated_at=row["updated_at"],
+    )
+
+
+@app.delete("/api/users/{user_id}")
+def api_delete_user(user_id: int, current_user: UserRecord = Depends(require_role("admin"))):
+    if user_id == current_user.id:
+        raise HTTPException(status_code=400, detail="Cannot delete your own logged-in account.")
+    with get_conn() as conn:
+        cur = conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail="User not found.")
+    return {"deleted": True}
+
+
+@app.get("/api/templates", dependencies=[Depends(get_current_user)])
 def api_list_templates():
     """Return all registered certificate templates (cached for fast UI loading)."""
     global _TEMPLATES_CACHE
@@ -131,13 +296,13 @@ def api_list_templates():
     return out
 
 
-@app.get("/api/templates/skipped")
+@app.get("/api/templates/skipped", dependencies=[Depends(get_current_user)])
 def api_list_skipped_templates():
     """Return legacy templates intentionally skipped during auto-mapping."""
     return SKIPPED_LEGACY_TEMPLATES
 
 
-@app.get("/api/templates/{template_id}")
+@app.get("/api/templates/{template_id}", dependencies=[Depends(get_current_user)])
 def api_get_template(template_id: str):
     if template_id not in TEMPLATES:
         raise HTTPException(status_code=404, detail=f"Template '{template_id}' not found.")
@@ -151,7 +316,7 @@ def health():
     return {"status": "ok", "service": "bore-gauge-calibration-api"}
 
 
-@app.get("/api/config")
+@app.get("/api/config", dependencies=[Depends(get_current_user)])
 def get_app_config():
     meta = inspect_template_metadata()
     return {
@@ -165,7 +330,7 @@ def get_app_config():
     }
 
 
-@app.get("/api/template/audit")
+@app.get("/api/template/audit", dependencies=[Depends(get_current_user)])
 def get_template_audit():
     """Return full read-only audit of master template sheets, formulas, and anomalies."""
     return inspect_template_metadata()
@@ -173,12 +338,12 @@ def get_template_audit():
 
 # ---- Master Equipment ----
 
-@app.get("/api/masters", response_model=List[MasterEquipmentRecord])
+@app.get("/api/masters", response_model=List[MasterEquipmentRecord], dependencies=[Depends(get_current_user)])
 def api_list_masters():
     return list_master_equipment()
 
 
-@app.put("/api/masters/{slot}", response_model=MasterEquipmentRecord)
+@app.put("/api/masters/{slot}", response_model=MasterEquipmentRecord, dependencies=[Depends(require_role("admin"))])
 def api_update_master(slot: int, data: MasterEquipmentUpdate):
     updated = update_master_equipment(slot, data)
     if not updated:
@@ -188,17 +353,17 @@ def api_update_master(slot: int, data: MasterEquipmentUpdate):
 
 # ---- Employees & Authorised Signatories ----
 
-@app.get("/api/employees", response_model=List[EmployeeRecord])
+@app.get("/api/employees", response_model=List[EmployeeRecord], dependencies=[Depends(get_current_user)])
 def api_list_employees(active_only: bool = Query(default=False)):
     return list_employees(active_only=active_only)
 
 
-@app.post("/api/employees", response_model=EmployeeRecord)
+@app.post("/api/employees", response_model=EmployeeRecord, dependencies=[Depends(require_role("admin"))])
 def api_create_employee(data: EmployeeBase):
     return create_employee(data)
 
 
-@app.put("/api/employees/{emp_id}", response_model=EmployeeRecord)
+@app.put("/api/employees/{emp_id}", response_model=EmployeeRecord, dependencies=[Depends(require_role("admin"))])
 def api_update_employee(emp_id: int, data: EmployeeBase):
     updated = update_employee(emp_id, data)
     if not updated:
@@ -206,7 +371,7 @@ def api_update_employee(emp_id: int, data: EmployeeBase):
     return updated
 
 
-@app.delete("/api/employees/{emp_id}")
+@app.delete("/api/employees/{emp_id}", dependencies=[Depends(require_role("admin"))])
 def api_delete_employee(emp_id: int):
     existing = get_employee_raw(emp_id)
     if not delete_employee(emp_id):
@@ -216,7 +381,7 @@ def api_delete_employee(emp_id: int):
     return {"deleted": True}
 
 
-@app.post("/api/employees/{emp_id}/signature", response_model=EmployeeRecord)
+@app.post("/api/employees/{emp_id}/signature", response_model=EmployeeRecord, dependencies=[Depends(require_role("admin"))])
 async def api_upload_employee_signature(emp_id: int, file: UploadFile = File(...)):
     existing = get_employee_raw(emp_id)
     if not existing:
@@ -230,7 +395,7 @@ async def api_upload_employee_signature(emp_id: int, file: UploadFile = File(...
     return updated
 
 
-@app.get("/api/employees/{emp_id}/signature")
+@app.get("/api/employees/{emp_id}/signature", dependencies=[Depends(get_current_user)])
 def api_get_employee_signature(emp_id: int):
     existing = get_employee_raw(emp_id)
     if not existing or not existing.get("signature_path"):
@@ -241,7 +406,7 @@ def api_get_employee_signature(emp_id: int):
     return FileResponse(str(p), media_type="image/png", headers={"Cache-Control": "no-store"})
 
 
-@app.delete("/api/employees/{emp_id}/signature", response_model=EmployeeRecord)
+@app.delete("/api/employees/{emp_id}/signature", response_model=EmployeeRecord, dependencies=[Depends(require_role("admin"))])
 def api_delete_employee_signature(emp_id: int):
     existing = get_employee_raw(emp_id)
     if not existing:
@@ -253,7 +418,7 @@ def api_delete_employee_signature(emp_id: int):
 
 # ---- Direct per-certificate signature upload (PNG, JPG, JPEG, WEBP, BMP, GIF) ----
 
-@app.post("/api/signatures/upload")
+@app.post("/api/signatures/upload", dependencies=[Depends(require_role("engineer", "admin"))])
 async def api_upload_certificate_signature(
     role: Literal["calibrated_by", "signatory"] = Query(...),
     file: UploadFile = File(...),
@@ -268,7 +433,7 @@ async def api_upload_certificate_signature(
     return {"filename": out_path.name, "url": f"/api/signatures/{out_path.name}"}
 
 
-@app.get("/api/signatures/{filename}")
+@app.get("/api/signatures/{filename}", dependencies=[Depends(get_current_user)])
 def api_get_signature_file(filename: str):
     p = resolve_signature_path(filename)
     if not p:
@@ -276,19 +441,19 @@ def api_get_signature_file(filename: str):
     return FileResponse(str(p), media_type="image/png", headers={"Cache-Control": "no-store"})
 
 
-@app.delete("/api/signatures/{filename}")
+@app.delete("/api/signatures/{filename}", dependencies=[Depends(require_role("engineer", "admin"))])
 def api_delete_signature_file(filename: str):
     return {"deleted": delete_signature_file(filename)}
 
 
 # ---- Certificates ----
 
-@app.get("/api/certificates", response_model=List[CertificateSummary])
+@app.get("/api/certificates", response_model=List[CertificateSummary], dependencies=[Depends(get_current_user)])
 def api_list_certificates(search: str = Query(default=""), limit: int = Query(default=100, ge=1, le=500)):
     return list_certificates(search=search, limit=limit)
 
 
-@app.get("/api/certificates/{cert_id}", response_model=CertificateRecord)
+@app.get("/api/certificates/{cert_id}", response_model=CertificateRecord, dependencies=[Depends(get_current_user)])
 def api_get_certificate(cert_id: int):
     rec = get_certificate(cert_id)
     if not rec:
@@ -296,7 +461,7 @@ def api_get_certificate(cert_id: int):
     return rec
 
 
-@app.post("/api/certificates", response_model=CertificateRecord)
+@app.post("/api/certificates", response_model=CertificateRecord, dependencies=[Depends(require_role("engineer", "admin"))])
 def api_create_certificate(payload: CertificatePayload):
     tid = payload.template_id or "bore_gauge"
     if tid not in TEMPLATES:
@@ -307,7 +472,7 @@ def api_create_certificate(payload: CertificatePayload):
     return create_certificate(payload, full_ulr)
 
 
-@app.put("/api/certificates/{cert_id}", response_model=CertificateRecord)
+@app.put("/api/certificates/{cert_id}", response_model=CertificateRecord, dependencies=[Depends(require_role("engineer", "admin"))])
 def api_update_certificate(cert_id: int, payload: CertificatePayload):
     tid = payload.template_id or "bore_gauge"
     if tid not in TEMPLATES:
@@ -320,14 +485,14 @@ def api_update_certificate(cert_id: int, payload: CertificatePayload):
     return rec
 
 
-@app.delete("/api/certificates/{cert_id}")
+@app.delete("/api/certificates/{cert_id}", dependencies=[Depends(require_role("admin"))])
 def api_delete_certificate(cert_id: int):
     if not delete_certificate(cert_id):
         raise HTTPException(status_code=404, detail="Certificate not found.")
     return {"deleted": True}
 
 
-@app.post("/api/certificates/{cert_id}/calculate", response_model=CertificateRecord)
+@app.post("/api/certificates/{cert_id}/calculate", response_model=CertificateRecord, dependencies=[Depends(require_role("engineer", "admin"))])
 def api_calculate_certificate(
     cert_id: int,
     payload: CertificatePayload,
@@ -393,7 +558,7 @@ def api_calculate_certificate(
     return rec
 
 
-@app.get("/api/certificates/{cert_id}/export/excel")
+@app.get("/api/certificates/{cert_id}/export/excel", dependencies=[Depends(get_current_user)])
 def api_export_excel(cert_id: int):
     files = get_certificate_files(cert_id)
     if not files:
@@ -425,7 +590,7 @@ def api_export_excel(cert_id: int):
     )
 
 
-@app.get("/api/certificates/{cert_id}/export/pdf")
+@app.get("/api/certificates/{cert_id}/export/pdf", dependencies=[Depends(get_current_user)])
 def api_export_pdf(cert_id: int, inline: bool = Query(default=False)):
     files = get_certificate_files(cert_id)
     if not files:
@@ -468,7 +633,7 @@ def api_export_pdf(cert_id: int, inline: bool = Query(default=False)):
     )
 
 
-@app.get("/api/certificates/{cert_id}/preview")
+@app.get("/api/certificates/{cert_id}/preview", dependencies=[Depends(get_current_user)])
 def api_get_preview_png(cert_id: int):
     files = get_certificate_files(cert_id)
     if not files:

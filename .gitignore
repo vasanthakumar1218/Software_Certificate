@@ -30,5 +30,11 @@ cloudflared-windows-amd64.exe
 
 # Runtime data & generated outputs
 backend/data/server.log
+backend/data/tunnel.log
 backend/data/bore_gauge.db
+backend/data/signatures/
+backend/data/.auth_secret
+backend/data/.initial_admin_credentials.txt
 backend/generated/
+ops/tunnel.env
+backups/
